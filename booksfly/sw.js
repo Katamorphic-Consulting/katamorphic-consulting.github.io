@@ -1,4 +1,4 @@
-const CACHE_NAME = 'booksfly-offline-v1';
+const CACHE_NAME = 'booksfly-offline-v2';
 const ASSETS = [
   './',
   './index.html',

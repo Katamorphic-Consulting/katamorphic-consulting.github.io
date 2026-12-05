@@ -475,7 +475,7 @@
   function setScope(type, value, startInsightIdx = 0) {
     if (type === 'all') {
       state.scope = { type: 'all', value: null, label: 'Random' };
-      showToast('Browsing all 36 books');
+      showToast(`Browsing all ${BOOKS.length} books`);
       rebuildFeed();
       return;
     }
@@ -850,7 +850,7 @@
           .map(
             (b) => `
             <button type="button" class="book-tile" data-open-book="${b.id}">
-              <div class="book-tile-cover">${Covers.renderCoverSVG(b)}</div>
+              <div class="book-tile-cover"><img src="${Covers.renderCoverDataURL(b)}" loading="lazy" alt="" /></div>
               <div class="book-tile-info">
                 <div>
                   <div class="book-tile-title">${escapeHtml(b.title)}</div>
@@ -930,7 +930,7 @@
         .map(
           (b) => `
           <button type="button" class="book-tile" data-open-book="${b.id}">
-            <div class="book-tile-cover">${Covers.renderCoverSVG(b)}</div>
+            <div class="book-tile-cover"><img src="${Covers.renderCoverDataURL(b)}" loading="lazy" alt="" /></div>
             <div class="book-tile-info">
               <div>
                 <div class="book-tile-title">${escapeHtml(b.title)}</div>
@@ -1226,7 +1226,7 @@
         <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
       </ol>
       <h3>Offline note</h3>
-      <p>All 36 books, 360 insights, and cover graphics live locally inside this app. Once opened over HTTPS or localhost, the service worker caches every file for aeroplane mode.</p>
+      <p>All ${BOOKS.length} books, ${BOOKS.reduce((sum, b) => sum + b.insights.length, 0).toLocaleString()} insights, and cover graphics live locally inside this app. Once opened over HTTPS or localhost, the service worker caches every file for aeroplane mode.</p>
     `;
     infoModal.classList.remove('hidden');
   }
