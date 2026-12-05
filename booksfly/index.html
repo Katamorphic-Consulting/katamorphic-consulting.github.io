@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>BooksFly Offline</title>
+  <meta name="description" content="Offline poster feed of curated book insights for desktop and mobile." />
+  <meta name="theme-color" content="#0e1f21" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BooksFly" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-tone="tinted" data-font="standard">
+  <div id="app" class="app-shell">
+    <!-- Full-viewport vertical poster feed -->
+    <main id="feed" class="feed" aria-label="Book insights feed" tabindex="0"></main>
+
+    <!-- Left floating translucent control rail -->
+    <nav id="left-rail" class="rail rail-left" aria-label="Navigation dials">
+      <button id="btn-cat" class="rail-btn" type="button" title="Category dial (C)" aria-label="Open category dial">
+        <span class="rail-label">Cat</span>
+      </button>
+      <button id="btn-books" class="rail-btn" type="button" title="Books dial (B)" aria-label="Open books dial">
+        <span class="rail-label rail-label-sm">Books</span>
+      </button>
+      <button id="btn-insight" class="rail-btn" type="button" title="Insight number dial (N)" aria-label="Open insight number dial">
+        <span id="insight-badge" class="rail-num">1</span>
+      </button>
+      <button id="btn-opts" class="rail-btn" type="button" title="Feed options (O)" aria-label="Open display and order options">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <circle cx="9" cy="6" r="2.2" fill="currentColor"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <circle cx="15" cy="12" r="2.2" fill="currentColor"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+          <circle cx="10" cy="18" r="2.2" fill="currentColor"></circle>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Right floating translucent control rail -->
+    <nav id="right-rail" class="rail rail-right" aria-label="Card actions">
+      <button id="btn-like" class="rail-btn" type="button" title="Favourite insight (F)" aria-label="Favourite this insight" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <path d="M12 20.4l-1.35-1.23C5.4 14.36 2 11.28 2 7.5 2 4.42 4.42 2 7.5 2c1.74 0 3.41.81 4.5 2.09C13.09 2.81 14.76 2 16.5 2 19.58 2 22 4.42 22 7.5c0 3.78-3.4 6.86-8.65 11.68L12 20.4z"></path>
+        </svg>
+      </button>
+      <button id="btn-search" class="rail-btn" type="button" title="Search and library (/)" aria-label="Open library and search">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="16.65" y1="16.65" x2="21" y2="21"></line>
+        </svg>
+      </button>
+      <button id="btn-draw" class="rail-btn" type="button" title="Quantum Draw (D)" aria-label="Open Quantum Draw random book picker">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+          <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"></path>
+        </svg>
+      </button>
+      <button id="btn-share" class="rail-btn" type="button" title="Share or export PNG (S)" aria-label="Share quote or save card image">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7"></path>
+          <polyline points="16 6 12 2 8 6"></polyline>
+          <line x1="12" y1="2" x2="12" y2="15"></line>
+        </svg>
+      </button>
+      <button id="btn-zen" class="rail-btn" type="button" title="Zen mode (Z)" aria-label="Toggle Zen mode" aria-pressed="false">
+        <span class="rail-label">Zen</span>
+      </button>
+    </nav>
+
+    <!-- Bottom book progress bar -->
+    <div id="progress-track" class="progress-track" aria-hidden="true">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <!-- Subtle swipe hint on first visit -->
+    <div id="swipe-hint" class="swipe-hint" aria-hidden="true">
+      <span>Swipe up or press ↓</span>
+    </div>
+
+    <!-- Left-edge Popover: Options menu -->
+    <div id="opts-menu" class="popover-menu popover-left hidden" role="dialog" aria-label="Feed options">
+      <div class="pop-section">
+        <div class="pop-title">Browse Order</div>
+        <div class="seg-grid seg-3" id="order-group">
+          <button type="button" class="seg-btn" data-order="insight">Random</button>
+          <button type="button" class="seg-btn" data-order="book">Rand Book</button>
+          <button type="button" class="seg-btn" data-order="seq">Sequence</button>
+        </div>
+      </div>
+      <div class="pop-section">
+        <div class="pop-title">Surface Tone</div>
+        <div class="seg-grid seg-3" id="tone-group">
+          <button type="button" class="seg-btn" data-tone="tinted">Tinted</button>
+          <button type="button" class="seg-btn" data-tone="oled">OLED</button>
+          <button type="button" class="seg-btn" data-tone="paper">Paper</button>
+        </div>
+      </div>
+      <div class="pop-section">
+        <div class="pop-title">Text Scale</div>
+        <div class="seg-grid seg-3" id="font-group">
+          <button type="button" class="seg-btn" data-font="compact">Compact</button>
+          <button type="button" class="seg-btn" data-font="standard">Standard</button>
+          <button type="button" class="seg-btn" data-font="large">Large</button>
+        </div>
+      </div>
+      <div class="pop-footer">
+        <button type="button" id="btn-install-guide" class="pop-link">Phone install guide</button>
+        <button type="button" id="btn-shortcuts" class="pop-link">Shortcuts (?)</button>
+      </div>
+    </div>
+
+    <!-- Right-edge Popover: Share / Export menu -->
+    <div id="share-menu" class="popover-menu popover-right hidden" role="dialog" aria-label="Share card">
+      <button type="button" class="menu-row" id="act-save-png">
+        <span class="menu-icon">↓</span>
+        <span>Save poster PNG</span>
+      </button>
+      <button type="button" class="menu-row" id="act-copy-quote">
+        <span class="menu-icon">⎘</span>
+        <span>Copy quote text</span>
+      </button>
+      <button type="button" class="menu-row" id="act-native-share">
+        <span class="menu-icon">↗</span>
+        <span>Share via device</span>
+      </button>
+    </div>
+
+    <!-- 180-degree Half-Disc Radial Dial Overlay -->
+    <div id="dial-overlay" class="dial-overlay hidden" role="dialog" aria-modal="true" aria-label="Radial selector">
+      <div id="dial-preview" class="dial-preview">
+        <div id="dial-preview-cover" class="dial-preview-cover hidden"></div>
+        <div class="dial-preview-body">
+          <div id="dial-preview-kicker" class="dial-kicker"></div>
+          <div id="dial-preview-title" class="dial-title"></div>
+          <div id="dial-preview-sub" class="dial-sub"></div>
+        </div>
+      </div>
+
+      <div id="dial-disc-wrap" class="dial-disc-wrap" aria-label="Drag to scrub items">
+        <div id="dial-disc" class="dial-disc">
+          <svg id="dial-ticks" class="dial-ticks" viewBox="0 0 260 480" aria-hidden="true"></svg>
+          <div id="dial-needle" class="dial-needle"></div>
+          <div class="dial-hub">
+            <span id="dial-hub-label"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dial-list-panel">
+        <div class="dial-list-head">
+          <span id="dial-list-heading">Select</span>
+          <button type="button" id="dial-close" class="icon-close" aria-label="Close dial">✕</button>
+        </div>
+        <div id="dial-list" class="dial-list"></div>
+      </div>
+    </div>
+
+    <!-- Library, Search, Favourites, Bookmarks, History Sheet -->
+    <div id="library-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Offline Library">
+      <div class="sheet-card">
+        <header class="sheet-header">
+          <div class="sheet-title-row">
+            <h2>Offline Library</h2>
+            <span class="offline-pill" id="offline-pill">100% Offline</span>
+            <button type="button" id="lib-close" class="icon-close" aria-label="Close library">✕</button>
+          </div>
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="16.65" y1="16.65" x2="21" y2="21"></line>
+            </svg>
+            <input id="lib-search" type="search" placeholder="Search titles, authors, topics, or quotes..." autocomplete="off" />
+            <button type="button" id="lib-search-clear" class="search-clear hidden" aria-label="Clear search">✕</button>
+          </div>
+          <div class="sheet-tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="books" role="tab">Books <span class="tab-count" id="cnt-books">0</span></button>
+            <button type="button" class="tab-btn" data-tab="favs" role="tab">Favourites <span class="tab-count" id="cnt-favs">0</span></button>
+            <button type="button" class="tab-btn" data-tab="saved" role="tab">Bookmarks <span class="tab-count" id="cnt-saved">0</span></button>
+            <button type="button" class="tab-btn" data-tab="history" role="tab">History <span class="tab-count" id="cnt-history">0</span></button>
+          </div>
+          <div id="lib-topics" class="topic-strip"></div>
+        </header>
+        <div id="lib-content" class="sheet-body"></div>
+      </div>
+    </div>
+
+    <!-- Quantum Draw Sci-Fi Book Picker Modal -->
+    <div id="draw-modal" class="draw-backdrop hidden" role="dialog" aria-modal="true" aria-label="Quantum Draw">
+      <canvas id="draw-stars" class="draw-stars" aria-hidden="true"></canvas>
+      <div class="draw-shell">
+        <header class="draw-header">
+          <div class="draw-kicker">OFFLINE ARCHIVE · <span id="draw-total-vols">36</span> VOLS</div>
+          <div class="draw-actions-top">
+            <button type="button" id="draw-sfx-toggle" class="draw-pill-btn" aria-pressed="true">SFX On</button>
+            <button type="button" id="draw-close" class="icon-close" aria-label="Close Quantum Draw">✕</button>
+          </div>
+        </header>
+        <div class="draw-stage">
+          <div class="draw-ring draw-ring-outer" aria-hidden="true"></div>
+          <div class="draw-ring draw-ring-inner" aria-hidden="true"></div>
+          <div id="draw-orbit" class="draw-orbit" aria-hidden="true"></div>
+          <div id="draw-result" class="draw-result">
+            <div class="draw-cover-slot" id="draw-cover-slot"></div>
+            <div class="draw-meta">
+              <div class="draw-rank" id="draw-rank">QUANTUM ARCHIVE · HYPERDRIVE</div>
+              <h2 class="draw-book-title" id="draw-title">Ready to draw a volume</h2>
+              <p class="draw-book-author" id="draw-author">Tap Launch Warp to pull a random book from your offline vault.</p>
+              <p class="draw-preview-quote" id="draw-quote"></p>
+            </div>
+          </div>
+        </div>
+        <footer class="draw-footer">
+          <button type="button" id="draw-launch" class="warp-btn">Launch Warp</button>
+          <button type="button" id="draw-open-book" class="open-book-btn hidden">Read This Book</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Phone Install Guide & Keyboard Shortcuts Modal -->
+    <div id="info-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Guide">
+      <div class="sheet-card sheet-compact">
+        <header class="sheet-header">
+          <div class="sheet-title-row">
+            <h2 id="info-title">Install on Your Phone</h2>
+            <button type="button" id="info-close" class="icon-close" aria-label="Close guide">✕</button>
+          </div>
+        </header>
+        <div id="info-body" class="sheet-body info-body"></div>
+      </div>
+    </div>
+
+    <!-- Toast feedback banner -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./data/library.js"></script>
+  <script src="./js/covers.js"></script>
+  <script src="./js/export.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
