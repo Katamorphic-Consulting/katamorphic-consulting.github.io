@@ -1541,12 +1541,19 @@ body[data-tone="paper"] .kbd-row kbd {
   }
 
   .sheet-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
   }
 
   .tab-btn {
-    font-size: 0.72rem;
-    padding: 5px 8px;
-    gap: 4px;
+    font-size: 0.68rem;
+    padding: 6px 4px;
+    gap: 3px;
+    justify-content: center;
+  }
+
+  .tab-count {
+    font-size: 0.64rem;
   }
 }
